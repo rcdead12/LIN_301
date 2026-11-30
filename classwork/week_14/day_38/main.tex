@@ -1,0 +1,69 @@
+\documentclass[12pt,letterpaper]{article}
+
+% ============================================
+% The PREAMBLE: everything before \begin{document}
+% ============================================
+
+% Page size and margins
+\usepackage[margin=1in]{geometry}
+
+% Pictures
+\usepackage{graphicx}
+
+% Clickable links
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+
+% Information for the title
+\title{Where Is the Tea?\\
+       Counting Words in \textit{Alice's Adventures in Wonderland}}
+\author{Dr.\ Mabel Hatter\\
+        University of Wonderland}
+\date{\today}
+
+% ============================================
+% The DOCUMENT: everything you see in the PDF
+% ============================================
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This paper analyzes the word richness, subject matter, and other aspects of six different songs by legendary jam band,
+the Grateful Dead. Songs are picked from across their discography and vary in genre and era,
+with some originals and some covers, and an equal proportion of songs sung by members Jerry Garcia and Bob Weir.
+This look at their lyrics is powered by python and pandas, processing data and analyzing it automatically. 
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}
+\label{sec:intro}
+
+Lewis Carroll's \textit{Alice's Adventures in Wonderland} (1865) is famous for its
+tea party. But is tea \textbf{only} at the tea party? In this paper, I count where
+tea appears in the book, and where the Hatter appears with it.\footnote{I am, of
+course, a Hatter myself. I have tried not to let this affect my results.}
+
+The text comes from the
+\href{https://www.whitegum.com/intro.htm}{Grateful Dead Lyric and Song Finder}. My methods are in
+Section~\ref{sec:methods}, and my results are in Section~\ref{sec:results}.
+
+
+\section{Data and Methods}
+\label{sec:methods}
+
+\subsection{Text}
+I took the plain text of the 
+
+\subsection{Counting}
+For each chapter, I did three things:
+
+\begin{enumerate}
+  \item made every word lowercase;
+  \item split the chapter into words;
+  \item counted \textit{tea} and \textit{hatter}.
+\end{enumerate}
+
+
+
+\end{document}
