@@ -1,30 +1,26 @@
 ### 1. Load and Check Your Data
-
-Start from the `.csv` you saved in Component 2, **not** from your raw file. Read it in with `pd.read_csv()`, and check it the same way you did when you reloaded it last time: `len()`, `.head()`, `.tail()`. Is everything there?
-
-Then go back to Section 4 of your Component 2 write-up, *Still Messy*. If any of those problems would get in the way of the questions you're about to ask, fix them here, in code, before you start counting. If you change your cleaning in a big way, it's fine to go back and fix your Component 2 code instead; just say so in your write-up.
-
-::: callout-important
-## Using our class functions
-
-If you want to use any of the functions in our class file, `lin301.py`, import it at the top of your document. Your `course_project` folder is one level down from your `data` folder (not two, as in class), so the path is:
-
-``` python
+```{python}
 import sys
-sys.path.append("../data")
+sys.path.append("../../data")
 from lin301 import *
+
+import unicodedata
+import spacy
+nlp = spacy.load("en_core_web_sm")
+
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("../project2/project2_clark_rupert.csv")
+print(len(df))
+print(df.head())
+print(df.tail())
+print(df[135:155])
 ```
-:::
 
 ### 2. Plan Your Analysis
 
-Before you write any analysis code, write a short paragraph (**3–5 sentences**) saying:
+I want to learn how Jerry and Bobby compare in various ways across their songs. I also want to learn how covers and originals differ. I wonder whether original songs have a lower rate of stopwords than covers and whether Jerry songs have a higher proportion of nouns than Bobby songs. I expect to find that original songs have a lower rate of stopwords than covers because the Dead's covers are more often than not somewhat simple folk songs. I expect Jerry songs to have a higher proportion of nouns than Bobby songs because of their more psychedelic and abstract vibe that often appears as listing things.
 
--   What you want to learn from your data;
--   Which questions you're going to ask in this component (go back to your Preliminary Questions from Component 1, Section 4);
--   What you **expect** to find, and why.
-
-Write this *before* you see your results, and don't change it afterwards. If your results turn out differently, that's interesting, and it's something to talk about in your write-up.
 
 ### 3. Analyze Your Data
 
@@ -51,31 +47,109 @@ If you're comparing groups of different sizes (a long text and a short one, a bi
 
 For each analysis, write a sentence or two *right below the code* saying what the output shows. Don't leave a table or a list of numbers sitting there without explanation.
 
-### 4. Visualize
+```{python}
+# returns stopword proportion for a specified song
+def stopword_rate_per_song(song_name):
+    words = []
+    for row in df.itertuples():
+        if row.song == song_name:
+            line_words = re.split(r"[\W_]+", row.line.lower())
+            for w in line_words:
+                words.append(w)
+    count = 0
+    for w in words:
+        if nlp.vocab[w].is_stop:
+            count += 1
+    return count / len(words)
 
-Make **at least one chart** of a result from your analysis, using `matplotlib` or `.plot()`, as we did in class. Your chart must have:
+china_stop_rate = stopword_rate_per_song("china cat sunflower")
+eyes_stop_rate = stopword_rate_per_song("eyes of the world")
+mexicali_stop_rate = stopword_rate_per_song("mexicali blues")
+promised_stop_rate = stopword_rate_per_song("promised land")
+sugaree_stop_rate = stopword_rate_per_song("sugaree")
+truckin_stop_rate = stopword_rate_per_song("truckin")
 
--   a **title** (`plt.title()`);
--   **axis labels** (`plt.xlabel()`, `plt.ylabel()`) that say what's being measured, including units where needed ("Rate per 1,000 words," not "count");
--   labels on the bars or points you can actually read. If your labels overlap, plot fewer items (top 10 instead of top 50) or tilt them with `plt.xticks(rotation=45)`.
+originals_stop_rate = (china_stop_rate + eyes_stop_rate + mexicali_stop_rate + sugaree_stop_rate + truckin_stop_rate) / 5
 
-Pick the chart that fits the result: a **bar chart** to compare groups or show the most frequent items; a **line chart** (`.plot()`) to show change across something ordered, like chapters or years.
-
-::: callout-tip
-## Saving your chart for your website
-
-You'll want your charts again for your final project page. If you'd like to save one as an image, put `plt.savefig("figures/chart_name.png")` right before `plt.show()`, after making a `figures` folder inside `course_project`. This is optional for Component 3.
-:::
-
-### 5. Save Your Results
-
-If you added any new columns to your table, save the new version as a `.csv` with the same settings as last time:
-
-``` python
-df.to_csv("project3_lastname_firstname.csv", index=False, encoding="utf-8-sig")
+print("The average proportion of stopwords in original songs is:", originals_stop_rate, '\nThe "average" proportion of stopwords in covers is', promised_stop_rate)
 ```
 
-Keep your Component 2 `.csv` as it is, so you always have the clean table to go back to.
+This data shows that the average proportion of stopwords is actually higher in original songs by the Grateful Dead compared to their covers.
+
+```{python}
+def noun_rate_per_song(song_name):
+    words = []
+    for row in df.itertuples():
+        if row.song == song_name:
+            line_words = re.split(r"[\W_]+", row.line.lower())
+            for w in line_words:
+                words.append(w)
+
+    count = 0
+    for w in words:
+        doc = nlp(w)
+        for token in doc:
+            if token.pos_ in ("NOUN", "PROPN"):
+                count += 1
+    return count / len(words)
+
+china_noun_rate = noun_rate_per_song("china cat sunflower")
+eyes_noun_rate = noun_rate_per_song("eyes of the world")
+mexicali_noun_rate = noun_rate_per_song("mexicali blues")
+promised_noun_rate = noun_rate_per_song("promised land")
+sugaree_noun_rate = noun_rate_per_song("sugaree")
+truckin_noun_rate = noun_rate_per_song("truckin")
+
+
+jerry_noun_rate = (china_noun_rate + eyes_noun_rate + sugaree_noun_rate) / 3
+bobby_noun_rate = (mexicali_noun_rate + promised_noun_rate + truckin_noun_rate) / 3
+
+print("The average proportion of nouns in songs sung by Jerry is:", jerry_noun_rate, "\nThe average proportion of nouns in songs sung by Bobby is:", bobby_noun_rate)
+```
+
+This data shows that the average proportion of nouns in songs sung by Jerry is decently higher than in songs sung by Bobby.
+
+### 4. Visualize
+```{python}
+x_labels = ['China Cat Sunflower', 'Eyes of the World', 'Sugaree', 'Mexicali Blues', 'Truckin', 'Promised Land', 'Originals avg.', 'Covers avg.']
+counts = [china_stop_rate, eyes_stop_rate, sugaree_stop_rate, mexicali_stop_rate, truckin_stop_rate, promised_stop_rate, originals_stop_rate, promised_stop_rate]
+bar_labels = ["Original", "_Original", "_Original", "_Original", "_Original", "Cover", "Means", "_Means"]
+bar_colors = ["tab:red", "tab:red", "tab:red", "tab:red", "tab:red", "tab:blue", "tab:gray", "tab:gray"]
+
+plt.bar(x_labels, counts, label=bar_labels, color=bar_colors)
+plt.title("Proportion of Stopwords in Covers and Originals by The Grateful Dead")
+plt.xlabel("Song")
+plt.ylabel("Stopword Proportion")
+plt.legend(title="Song Type")
+plt.xticks(rotation=45)
+plt.ylim(0, .65)
+plt.tight_layout()
+plt.savefig("gd_stopwords_chart.png")
+plt.show()
+
+
+x_labels = ['China Cat Sunflower', 'Eyes of the World', 'Sugaree', 'Mexicali Blues', 'Truckin', 'Promised Land', 'Jerry avg.', 'Bobby avg.']
+counts = [china_noun_rate, eyes_noun_rate, sugaree_noun_rate, mexicali_noun_rate, truckin_noun_rate, promised_noun_rate, jerry_noun_rate, bobby_noun_rate]
+bar_labels = ["Jerry", "_Jerry", "_Jerry", "Bobby", "_Bobby", "_Bobby", "Means", "_Means"]
+bar_colors = ["tab:red", "tab:red", "tab:red", "tab:blue", "tab:blue", "tab:blue", "tab:gray", "tab:gray"]
+
+plt.bar(x_labels, counts, label=bar_labels, color=bar_colors)
+plt.title("Proportion of Nouns in Songs Sung by Jerry and by Bobby by The Grateful Dead")
+plt.xlabel("Song")
+plt.ylabel("Noun Proportion")
+plt.legend(title="Singer")
+plt.xticks(rotation=45)
+plt.ylim(0, 1)
+plt.tight_layout()
+plt.savefig("gd_nouns_chart.png")
+plt.show()
+
+```
+
+### 5. Save Your Results
+```{python}
+df.to_csv("project3_clark_rupert.csv", index=False, encoding="utf-8-sig")
+```
 
 ------------------------------------------------------------------------
 
