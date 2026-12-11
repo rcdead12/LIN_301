@@ -14,7 +14,7 @@
 ## My Draft
 
 - Project page: https://rcdead12.github.io/research.html
-- Summary (PDF): https://your-username.github.io/...
+- Summary (PDF): https://github.com/rcdead12/rcdead12.github.io/paper.pdf
 - My partner: Abbie DeWeese
 
 ## Feedback for My Partner
@@ -27,7 +27,7 @@
 ### Suggestions
 
 1. **Where:** ... **Problem:** ... **Try:** ...
-2. ...
+2. On your research page, under the methods heading, I feel there could be some greater elaboration on how you used the tools listed
 3. ...
 
 ### A Question
