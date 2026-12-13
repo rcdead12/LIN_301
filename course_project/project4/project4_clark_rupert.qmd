@@ -36,6 +36,6 @@ I'm very curious as to the proportion of passive vs active speech for every char
 
 ## My Revision Plan
 
-- ...
-- ...
-- ...
+- On the website and paper, I will clarify that "noun proportion" refers to the proportion of nouns out of all words.
+- On the paper, I will add more to my results section from my discussion section and as such add more back to the discussion setion.
+- On the website, I will change the color of the links to stand out more against the background.
