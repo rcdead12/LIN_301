@@ -26,13 +26,13 @@
 
 ### Suggestions
 
-1. **Where:** ... **Problem:** ... **Try:** ...
+1. In the paper in your methods section, it may be useful to mention the use of pandas.
 2. On your research page, under the methods heading, I feel there could be some greater elaboration on how you used the tools listed
-3. ...
+3. In the discussion section of your paper, you refer to your 'prediction,' but I think using the term 'hypothesis' would be more precise and effective.
 
 ### A Question
 
-...
+I'm very curious as to the proportion of passive vs active speech for every character, since, for instance, Hamlet has a far greater number of lines in general than other characters.
 
 ## My Revision Plan
 
