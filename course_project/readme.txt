@@ -1,0 +1,1 @@
+I cannot figure out how to submit two links at the same time, so I am submitting this `course_project` github link and if this submission overwrites my first submission, the link to my actual website's research page is this: https://rcdead12.github.io/research.html
