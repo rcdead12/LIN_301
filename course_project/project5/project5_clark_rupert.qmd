@@ -1,0 +1,200 @@
+## 1. Loading and Cleaning Data
+```{python}
+# setup and import functions for use later
+import sys
+sys.path.append("../../data")
+from lin301 import *
+
+import unicodedata
+import spacy
+nlp = spacy.load("en_core_web_sm")
+
+import matplotlib.pyplot as plt
+
+# function to process each song's file into a table
+def song_to_df(filename, label):
+    with open("../gd_data/" + filename, "r", encoding="utf-8") as f:
+        lines = f.readlines()
+
+    lines = [line.strip("\n") for line in lines]
+
+    rows = []
+
+    part = "" 
+    for line in lines:
+        if line.endswith(")"):  # removes footnote markings from raw text
+            line = line[:-9]
+
+        if "[verse]" in line:   # adds label for section of song
+            part = "verse"
+            line = ""      # removes part label from line
+        elif "[chorus]" in line:
+            part = "chorus"
+            line = ""
+        elif "[bridge]" in line:
+            part = "bridge"
+            line = ""
+        elif line != "":
+            rows.append({"line": line, "section": part, "song": label})
+        
+    
+    df = pd.DataFrame(rows)
+
+    return df
+```
+
+## 2. Processing Songs
+```{python}
+# processing each song using the `song_to_df` function
+china_df = song_to_df("china.txt", "china cat sunflower")
+deep_elem_df = song_to_df("deep_elem.txt", "deep elem blues")
+el_paso_df = song_to_df("el_paso.txt", "el paso")
+estimated_df = song_to_df("estimated.txt", "estimated prophet")
+eyes_df = song_to_df("eyes.txt", "eyes of the world")
+goin_df = song_to_df("goin.txt", "goin' down the road feeling bad")
+mexicali_df = song_to_df("mexicali.txt", "mexicali blues")
+promised_df = song_to_df("promised.txt", "promised land")
+sugaree_df = song_to_df("sugaree.txt", "sugaree")
+truckin_df = song_to_df("truckin.txt", "truckin")
+
+# taking each song's table and coalescing it into one table with all songs
+df = pd.concat([china_df, deep_elem_df, el_paso_df, estimated_df, eyes_df, goin_df, mexicali_df, promised_df, sugaree_df, truckin_df], ignore_index=True)
+```
+
+## 3. Checking Dataframe
+```{python}
+# checking the dataframe to see that its data is valid and what expecting
+print(len(df))
+print(df.head())
+print(df.tail())
+print(df[135:155])
+```
+
+## 4. Analyze Your Data
+### stop rate
+```{python}
+# returns stopword proportion for a specified song
+def stopword_rate_per_song(song_name):
+    words = []
+    count = 0
+    for row in df.itertuples():
+        if row.song == song_name:
+            line_words = re.split(r"[\W_]+", row.line.lower())
+            for w in line_words:
+                words.append(w)
+                if nlp.vocab[w].is_stop:
+                    count += 1
+    return count / len(words)
+
+# getting rate of stopwords for each song with the function
+china_stop_rate = stopword_rate_per_song("china cat sunflower")
+deep_stop_rate = stopword_rate_per_song("deep elem blues")
+el_paso_stop_rate = stopword_rate_per_song("el paso")
+estimated_stop_rate = stopword_rate_per_song("estimated prophet")
+eyes_stop_rate = stopword_rate_per_song("eyes of the world")
+goin_stop_rate = stopword_rate_per_song("goin' down the road feeling bad")
+mexicali_stop_rate = stopword_rate_per_song("mexicali blues")
+promised_stop_rate = stopword_rate_per_song("promised land")
+sugaree_stop_rate = stopword_rate_per_song("sugaree")
+truckin_stop_rate = stopword_rate_per_song("truckin")
+
+# calculating average for original songs
+originals_stop_rate_list = [china_stop_rate, estimated_stop_rate, eyes_stop_rate, mexicali_stop_rate, sugaree_stop_rate, truckin_stop_rate]
+
+originals_stop_rate = sum(originals_stop_rate_list) / len(originals_stop_rate_list)
+
+# calculating average for covers
+covers_stop_rate_list = [deep_stop_rate, el_paso_stop_rate, goin_stop_rate, promised_stop_rate]
+
+covers_stop_rate = sum(covers_stop_rate_list) / len(covers_stop_rate_list)
+```
+
+### noun rate
+```{python}
+# returns noun proportion for a specified song
+def noun_rate_per_song(song_name):
+    word_count = 0
+    noun_count = 0
+    for row in df.itertuples():
+        if row.song == song_name:
+            doc = nlp(row.line)
+            for token in doc:
+                word_count += 1
+                if token.pos_ in ("NOUN", "PROPN"):
+                    noun_count += 1
+    return noun_count / word_count
+
+# getting rate of nouns for each song with the function
+china_noun_rate = noun_rate_per_song("china cat sunflower")
+deep_noun_rate = noun_rate_per_song("deep elem blues")
+el_paso_noun_rate = noun_rate_per_song("el paso")
+estimated_noun_rate = noun_rate_per_song("estimated prophet")
+eyes_noun_rate = noun_rate_per_song("eyes of the world")
+goin_noun_rate = noun_rate_per_song("goin' down the road feeling bad")
+mexicali_noun_rate = noun_rate_per_song("mexicali blues")
+promised_noun_rate = noun_rate_per_song("promised land")
+sugaree_noun_rate = noun_rate_per_song("sugaree")
+truckin_noun_rate = noun_rate_per_song("truckin")
+
+# calculating average noun proportion for songs sung by jerry
+jerry_noun_rate_list = [china_noun_rate, deep_noun_rate, eyes_noun_rate, goin_noun_rate, sugaree_noun_rate]
+
+jerry_noun_rate = sum(jerry_noun_rate_list) / len(jerry_noun_rate_list)
+
+# calculating average noun proportion for songs sung by bobby
+bobby_noun_rate_list = [el_paso_noun_rate, estimated_noun_rate, mexicali_noun_rate, promised_noun_rate, truckin_noun_rate]
+
+bobby_noun_rate = sum(bobby_noun_rate_list) / len(bobby_noun_rate_list)
+```
+
+## 5. Visualize
+```{python}
+# taking data for stopword proportion and making it into a bar chart with matplotlib
+x_labels = ['China Cat Sunflower', 'Estimated Prophet', 'Eyes of the World', 'Sugaree', 'Mexicali Blues', 'Truckin', 'Deep Elem Blues', 'El Paso', "Goin' Down the\nRoad Feeling Bad", 'Promised Land', 'Originals avg.', 'Covers avg.']
+counts = [china_stop_rate, estimated_stop_rate, eyes_stop_rate, sugaree_stop_rate, mexicali_stop_rate, truckin_stop_rate, deep_stop_rate, el_paso_stop_rate, goin_stop_rate, promised_stop_rate, originals_stop_rate, promised_stop_rate]
+bar_labels = ["Original", "_Original", "_Original", "_Original", "_Original", "_Original", "Cover", "_Cover", "_Cover", "_Cover", "Means", "_Means"]
+bar_colors = ["tab:red", "tab:red", "tab:red", "tab:red", "tab:red", "tab:red", "tab:blue",  "tab:blue",  "tab:blue",  "tab:blue", "tab:gray", "tab:gray"]
+
+plt.bar(x_labels, counts, label=bar_labels, color=bar_colors)
+plt.title("Proportion of Stopwords in Covers and Originals by The Grateful Dead")
+plt.xlabel("Song")
+plt.ylabel("Stopword Proportion")
+plt.legend(title="Song Type")
+plt.xticks(rotation=45, ha='right')
+plt.ylim(0, .7)
+plt.savefig("gd_stopwords_chart.png", bbox_inches='tight')
+plt.show()
+
+# taking data for noun proportion and making it into a bar chart with matplotlib
+x_labels = ['China Cat Sunflower', 'Deep Elem Blues', 'Eyes of the World', "Goin' Down The\nRoad Feeling Bad", 'Sugaree', 'El Paso', 'Estimated Prophet', 'Mexicali Blues', 'Promised Land', 'Truckin', 'Jerry avg.', 'Bobby avg.']
+counts = [china_noun_rate, deep_noun_rate, eyes_noun_rate, goin_noun_rate, sugaree_noun_rate, el_paso_stop_rate, estimated_stop_rate, mexicali_noun_rate, promised_noun_rate, truckin_noun_rate, jerry_noun_rate, bobby_noun_rate]
+bar_labels = ["Jerry", "_Jerry", "_Jerry", "_Jerry", "_Jerry", "Bobby", "_Bobby", "_Bobby", "_Bobby", "_Bobby", "Means", "_Means"]
+bar_colors = ["tab:red", "tab:red", "tab:red", "tab:red", "tab:red", "tab:blue", "tab:blue", "tab:blue", "tab:blue", "tab:blue", "tab:gray", "tab:gray"]
+
+plt.bar(x_labels, counts, label=bar_labels, color=bar_colors)
+plt.title("Proportion of Nouns in Songs Sung by Jerry and by Bobby by The Grateful Dead")
+plt.xlabel("Song")
+plt.ylabel("Noun Proportion")
+plt.legend(title="Singer")
+plt.xticks(rotation=45, ha='right')
+plt.ylim(0, .7)
+plt.savefig("gd_nouns_chart.png", bbox_inches='tight')
+plt.show()
+```
+
+## 6. Save Your Results & Check Them
+```{python}
+# saving dataframe as `.csv` for storage of data
+df.to_csv("project5_clark_rupert.csv", index=False, encoding="utf-8-sig")
+
+# reloading the `.csv` file and making sure the data is valid and matches the dataframe.
+check = pd.read_csv("project5_clark_rupert.csv")
+print(len(df), len(check))
+check.head()
+```
+
+## 7. Revisions
+I changed several things this time around for my final version of this project. I firstly added 4 more songs, 2 by Jerry and 2 by Bobby, and 3 out of the 4 being covers. I then changed the code for the function `noun_rate_per_song` to not parse lines into words before analyzing with spaCy (no `nlp(w)` anymore), instead going through each token in a whole line analyzed by spaCy so that it can use context to determine if a word is a noun or not. I added a section discussing stopword proportion to my research page and to my summary I added specific differences in average proportions to tie my discussion to something empirical and numerical.
+
+## 8. AI use
+I used AI during this project, however I used it sparingly. I used it to help solve issues with rendering of my charts via matplotlib, rendering and overlapping issues on mobile for my website, and XeLaTeX rendering issues in my summary.
